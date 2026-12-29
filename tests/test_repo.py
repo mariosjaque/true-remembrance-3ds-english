@@ -41,6 +41,11 @@ class Video(unittest.TestCase):
     P=[];key=lambda i:i in(0,40)
     for i in range(200):P+=[(0,bytes([0,128*key(i)])+bytes([i])*(9000 if key(i) else 300),1+i*33366),(1,bytes([7])*1544,1+i*33366)]
     desc=bytes([0,0]);d=moflex.mux(P,desc,200,6673200);self.assertEqual(moflex.packets(d)[1:],P);self.assertEqual(moflex.rebuild(d),d)
+class Rows(unittest.TestCase):
+  def test_dots_stay(self):
+    S=story.Setter({'ASCII':bytes([4]+[8]*95),'ITALIC':bytes([8]*86)})
+    for n in range(20,40):
+      for row in S.lines('a'*n+' bb ... cc',274,274)[1:]:self.assertFalse(b''.join(b for b,_ in row).startswith(b'.'),n)
 class Inputs(unittest.TestCase):
   def test_rejects_other_files(self):
     with self.assertRaises(ctr.DumpError):ctr.Dump(R/'README.md')

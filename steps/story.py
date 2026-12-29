@@ -9,7 +9,7 @@ FILES={'pro':(0,'scenario/pro.ks'),'ichi':(0,'scenario/ichi.ks'),'ni':(0,'scenar
 NAMES={'クロメ':'Blackiris','ラ':'La','少女':'Girl','マール':'Mar','キョウ':'Rook','青年':'Young Man','少年':'Boy','マルシェロ':'Marcello','イーリャ':'Ilya','イリーナ':'Irina','女性':'Girl','リップス':'Lips','教官':'Professor','ミギテ':'Dexter',
  '老婦人':'Old Lady','医師':'Doctor','看護師':'Nurse','男性':'Man','店員':'Sales Clerk','アナライ':'Analye','背広の男':'Suited Man','老人':'Old Man','運転手':'Driver','軽い声':'Faint voice'}
 SAME={'Woman':'Girl'}
-WIDTH=274;ROWS=9;BYTES=360;REC=332
+WIDTH=274;ROWS=8;BYTES=360;REC=332
 LEN={0:1,1:1,6:3,7:4,8:1,9:1,0xa:1,0xc:1,0xd:5,0x10:2,0x11:2,0x12:14,0x13:3,0x14:1,0x15:4,0x16:4,0x17:3,0x18:2,0x19:2,0x1a:2,0x1b:8,0x1c:3,0x1d:2,0x1e:2,0x1f:2,0xed:2,0xef:1,0xf0:1,0xf1:3,0xf2:2,0xf3:1,0xf4:1,0xfa:3,0xfb:3,0xfc:2,0xfd:1}
 def tokens(d):
   """[(offset, kind, bytes)]: kind is a command number, 't' for a letter, 'r' for a reading (furigana)"""
@@ -101,12 +101,20 @@ class Setter:
         x+=v
         if x>min(first,rest) and i:u[k:k+1]=[u[k][:i],u[k][i:]];break
       k+=1
+    # dots and dashes on their own stay with the word before them
+    k=1
+    while k<len(u):
+      v=b''.join(b for b,_ in u[k])
+      if not v.strip(b' ._-\x14') and u[k-1] and sum(x for q in u[k-1:k+1] for _,x in q)<=min(first,rest):u[k-1]+=u.pop(k)
+      else:k+=1
     # a click never starts a row
     for k in range(1,len(u)):
       while u[k] and u[k][0][0]==b'\x14' :u[k-1].append(u[k].pop(0))
     u=[x for x in u if x];R=[[]];used=0;lim=first
     for w in u:
-      n=sum(x for b,x in w if b!=b' ')
+      e=len(w)
+      while e and w[e-1][0] in(b' ',b'\x14'):e-=1       # spaces at the end may hang over
+      n=sum(x for _,x in w[:e])
       if used and used+n>lim:
         while R[-1] and R[-1][-1][0]==b' ':R[-1].pop()
         R.append([]);used=0;lim=rest
@@ -127,11 +135,11 @@ class Setter:
   def fits(s,P):
     r,named=s.page(P);return len(r)-named<=ROWS and sum(len(b) for x in r for b,_ in x if b!=b'\x14')+3*len(r)+4<=BYTES
   def spread(s,P):
-    """splits a page that is too full at a paragraph, else at a click, else at the end of a sentence"""
+    """splits a page that is too full at a paragraph, else at a click, else at the end of a sentence, else at a dash or a comma"""
     if s.fits(P):return [P]
     if len(P)>1:cut=[(P[:k],P[k:]) for k in range(1,len(P))]
     else:
-      n,t=P[0];c=[m.end() for m in re.finditer(r'\x14 ',t)] or [m.end() for m in re.finditer(r'[.!?]\*?[”’]? ',t)];assert c,t
+      n,t=P[0];c=[m.end() for m in re.finditer(r'\x14 ',t)] or [m.end() for m in re.finditer(r'[.!?]\*?[”’]? ',t)] or [m.end() for m in re.finditer('[\u2014\u2015;] ',t)] or [m.end() for m in re.finditer(', ',t)];assert c,t
       cut=[([(n,t[:k].strip())],[(n,t[k:])]) for k in c]
     a,b=min(cut,key=lambda x:abs(sum(len(t) for _,t in x[0])-sum(len(t) for _,t in x[1])));return s.spread(a)+s.spread(b)
   def emit(s,P,mid,last):
@@ -192,7 +200,7 @@ def build(name,script,index,log,E,W):
   # positions; the program compares only their low 16 bits, so those must differ
   s=bytearray();I=[];seen=set()
   for x in out:
-    while len(s)&0xffff in seen:s.append(0)
+    while len(s)&0xffff in seen:c=s.rindex(b'\x14',I[-1]);s[c:c]=b' '      # an unseen space at the end of the page before
     seen.add(len(s)&0xffff);I.append(len(s));s+=x[0]
   ix=struct.pack(f'<{len(I)}H',*(v&0xffff for v in I)).ljust(256,b'\0');K=[(o,x[1]) for o,x in zip(I,out) if x[2]]
   return bytes(s),ix,struct.pack('<I',len(K))+b''.join(r[:4]+struct.pack('<I',o)+r[8:] for o,r in K),[(o,x[2],x[3]) for o,x in zip(I,out)],H
