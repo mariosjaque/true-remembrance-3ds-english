@@ -52,6 +52,8 @@
 "romfs/debugImage/FontTex_00.bin": "278e8132d5f5ddbd3eac0e9101355f427184dca212aa76681756f1a050331e54",
 "romfs/debugImage/FontTex_00_size8.bin": "8bd4b17bd3815b2b5f8fe7733e1abe9f54372d1761d9898ec9c30a0e2dd44aa5",
 "romfs/debugImage/T_menu_bg00.bin": "b17535484fa3755ce3d45f49d30283be89152efacaa2daea2bef366d5fc610e0",
+"romfs/movie/ending.moflex": "873d2b231ddc8287b3c235ec43ab93e1fc82b574e49bcc72f02fec59cc176dcf",
+"romfs/movie/opening.moflex": "ecb615b64561ff27910136df26fca650aa824da3ba582eb25ab28f50064758a2",
 "romfs/obj/B_InGame00_obj01.bin": "436e8dba3c1986ae8f3029aad0e0653655bdcce31b65f07770ad752d013ecd6b",
 "romfs/obj/B_InGame00_obj02.bin": "9d9f64fb8973ec6527bbfed51903330f0820f7ce0630d3f6ccdc20fb8b27cd82",
 "romfs/obj/B_InGame00_obj03.bin": "e8369429d60aca6b42eb3f8177fe6972e12c12346c1767a2b380c6cb70e1f6cc",

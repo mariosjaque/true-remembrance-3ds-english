@@ -2,7 +2,7 @@
 import subprocess,sys,unittest
 from pathlib import Path
 R=Path(__file__).resolve().parent.parent;sys.path.insert(0,str(R/'steps'))
-import ctr,kag,lz,sources,story
+sys.path.insert(1,str(R/"steps/video"));import ctr,kag,lz,moflex,sources,story
 class Repo(unittest.TestCase):
   def test_no_game_files(self):
     f=[x for x in subprocess.run(['git','ls-files'],cwd=R,capture_output=True,text=True).stdout.split('\n') if x]
@@ -18,6 +18,11 @@ class Script(unittest.TestCase):
   def test_rows_fit(self):
     S=story.Setter({'ASCII':bytes([4]+[8]*95),'ITALIC':bytes([8]*86)});r,named=S.page([('Someone','word '*40)]);self.assertTrue(named)
     self.assertTrue(all(sum(w for _,w in x)<=story.WIDTH for x in r));self.assertGreater(len(r),3)
+class Video(unittest.TestCase):
+  def test_container(self):
+    P=[];key=lambda i:i in(0,40)
+    for i in range(200):P+=[(0,bytes([0,128*key(i)])+bytes([i])*(9000 if key(i) else 300),1+i*33366),(1,bytes([7])*1544,1+i*33366)]
+    desc=bytes([0,0]);d=moflex.mux(P,desc,200,6673200);self.assertEqual(moflex.packets(d)[1:],P);self.assertEqual(moflex.rebuild(d),d)
 class Inputs(unittest.TestCase):
   def test_rejects_other_files(self):
     with self.assertRaises(ctr.DumpError):ctr.Dump(R/'README.md')

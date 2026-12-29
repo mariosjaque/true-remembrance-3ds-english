@@ -7,7 +7,8 @@ English text of the PC versions and **your own copies** of everything. The resul
 
 - Story: insani's official English version (Seung Park, Edward Keyes)
 - Bonus story *Capriccio* and staff comments: The July Society's "Fragments of Memory" patch
-- Menus and system messages, which exist only on the 3DS: translated for this project
+- Last narration, in the ending video: The July Society's English video
+- Menus, system messages and staff roll, which exist only on the 3DS: translated for this project
 
 ## What you need
 
@@ -15,6 +16,9 @@ English text of the PC versions and **your own copies** of everything. The resul
 - A **decrypted** dump of the 3DS version (`.cia`, `.3ds`/`.cci` or `.cxi`), title ID `0004000000052E00`
 - insani's English PC version: the installer, or the installed `true.exe`
 - The July Society's patch, `true_3ds_patch_v0-9b.zip` (or a `patch.xp3` from it)
+
+For the opening and ending videos, also [FFmpeg](https://ffmpeg.org/) on the PATH and the command-line version of
+[MoflexTool](https://github.com/koori0831/MoflexTool/releases).
 
 ### Making the dump
 
@@ -33,7 +37,9 @@ pip install -r requirements.txt
 python trconv.py --dump true.cia --pc "TrueRemembranceSetup[insani].exe" --patch true_3ds_patch_v0-9b.zip
 ```
 
-It takes under a minute. The files appear in `output/luma/titles/0004000000052E00/`.
+It takes under a minute. With the videos (10 to 30 minutes, about 4 GB of scratch space) add `--moflex "C:\tools\moflex.exe"`.
+
+The files appear in `output/luma/titles/0004000000052E00/`.
 
 ## Install on the console
 
@@ -46,7 +52,8 @@ To go back to Japanese, delete that folder.
 
 ## Known gaps
 
-- The opening and ending videos are still Japanese, including the last lines of narration in the ending.
+- Without `--moflex` the opening and ending videos stay Japanese, including the last lines of narration.
+- Nobody published the English spelling of some names in the staff roll. Those are a best guess.
 - The game's name in the HOME Menu stays Japanese.
 - Some chapter names are shortened on the save slots.
 
@@ -57,4 +64,4 @@ How it works: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 Unofficial and non-commercial. Not affiliated with or endorsed by Shiba Satomi, Arc System Works, insani, The July Society or Nintendo.
 The game and its translations belong to their owners. Do not share the converter's output or your dumps: they contain their data.
 
-The code is under the [MIT License](LICENSE). Source Sans 3 in `fonts/` is under the SIL Open Font License 1.1.
+The code is under the [MIT License](LICENSE). Source Sans 3 and Libre Baskerville in `fonts/` are under the SIL Open Font License 1.1.

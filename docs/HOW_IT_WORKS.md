@@ -39,3 +39,15 @@ The source is `tools/hooks.s.txt`. `tools/assemble.py` (needs `keystone-engine`)
 - No automatic row break after 36 columns, and no carrying a speaker's name over to the next page.
 - A page counted as new only if its first 18 bytes differed from the page before. `<Blackiris>` alone uses most of that, so the first 120 bytes
   are compared now. Otherwise the backlog and the saves would drift.
+
+## Videos
+
+`steps/video/` works on the decoded frames: `opening.py` replaces the subtitle in the logo and the song's name, `ending.py` the narration, the
+subtitle and the staff roll. Backgrounds come from frames without text just before and after. The English narration exists only as a picture in the
+July Society's video, so its letters are lifted from there. Fades follow the Japanese letters.
+
+`splice.py` encodes only the stretches between key frames that changed, and keeps all other picture packets and all sound as they are. The
+quality drops step by step until no 1, 5, 30 or 90 frames in a row need more data than the busiest ones in the original videos.
+
+`moflex.py` writes the container: 4096-byte blocks, a segment for each key frame, and another 90 frames after the last one if there was no key
+frame, dated 3 seconds after it. Rebuilding the original videos gives the same bytes, and `splice.py` checks that each time.
