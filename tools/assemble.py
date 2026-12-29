@@ -3,14 +3,16 @@
 import json,re,struct
 from pathlib import Path
 from keystone import Ks,KS_ARCH_ARM,KS_MODE_ARM
-H=Path(__file__).resolve().parent;CAVE=0x1b5c54;ks=Ks(KS_ARCH_ARM,KS_MODE_ARM)
+H=Path(__file__).resolve().parent;CAVE=1;END=0x1b6000;ks=Ks(KS_ARCH_ARM,KS_MODE_ARM)
 P=[]
 for l in (H/'hooks.s.txt').read_text().split('\n'):
   l=l.split(';')[0].strip()
   if l.startswith('@'):P.append([CAVE if 'cave' in l else int(l[1:],16),[]])
   elif l:P[-1][1].append(l)
-# tables come first in the cave: 96 + 86 + 96 bytes of widths, filled in by the converter
-T=dict(ASCII=CAVE,ITALIC=CAVE+96,SMALL=CAVE+96+88);code=T['SMALL']+96
+# The spare room after the code starts at 0x1b5c54, but Luma3DS writes its own LayeredFS routine there (280 bytes now) AFTER code.ips.
+# So the hooks are pushed against the end of the page, and the tables (96 + 86 + 96 bytes of widths, filled in by the converter)
+# go to the end of the read-only data. Luma3DS also puts a 39-byte path at 0x1de42c, right after that data.
+TABLES=0x1dee00;T=dict(ASCII=TABLES,ITALIC=TABLES+96,SMALL=TABLES+96+88);code=0x1b5e00
 sym={}
 def asm(a,ls,final):
   out=b'';lit=[]
@@ -31,9 +33,12 @@ def asm(a,ls,final):
     e,_=ks.asm(x,p);assert len(e)==4,(x,e);out+=bytes(e);i+=1
   for k in lit:out+=T[k].to_bytes(4,'little') if k in T else struct.pack('<f',float(k))
   return out
-for final in(0,1):
+for final in(0,0,1):
   R=[]
   for a,ls in P:
-    a=code if a==CAVE else a;R.append((a,asm(a,ls,final)))
-J=dict(tables={k:hex(v) for k,v in T.items()},limit='0x1b6000',code=[[hex(a),b.hex()] for a,b in R]);end=max(a+len(b) for a,b in R if a>=code);assert end<=0x1b6000,hex(end)
-(H.parent/'steps/hooks.json').write_text(json.dumps(J,indent=0));print('cave ends at',hex(end))
+    cave=a==CAVE;a=code if cave else a;R.append((a,asm(a,ls,final)))
+    if cave:size=len(R[-1][1])
+  if not final:code=END-size&~15
+assert code>=0x1b5c54+400,'too little room left for Luma3DS'
+J=dict(tables={k:hex(v) for k,v in T.items()},room=[[hex(code),hex(END)],[hex(TABLES),hex(T['SMALL']+96)]],code=[[hex(a),b.hex()] for a,b in R]);assert code+size<=END
+(H.parent/'steps/hooks.json').write_text(json.dumps(J,indent=0));print('hooks at',hex(code),'to',hex(code+size),'- room for Luma3DS:',code-0x1b5c54)

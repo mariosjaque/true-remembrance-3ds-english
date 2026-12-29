@@ -105,4 +105,8 @@ def build(romfs,PC,JS):
     w,h=struct.unpack_from('<HH',d);c=Image.fromarray(a[:h,:w]).transpose(1).tobytes()
     if len(d)==4+w*h*4:files[f]=d[:4]+c
     else:files[f]=d[:6]+lz.enc(c)
+  # two that lie only there: the Auto icon, and a copy of the lit Quit button
+  a=out['obj/B_InGame02_obj05'].astype(float);a[16:]=0;over(a,label(24,28,'Auto',11,26,700),0,0)
+  for n,a in(('obj/B_InGame02_obj08.bin',a),('obj/B_InGame02_episode_another.bin',out['obj/B_InGame00_obj05'].astype(float))):
+    d=romfs(n);w,h=struct.unpack_from('<HH',d);files[n]=d[:6]+lz.enc(Image.fromarray(np.clip(np.round(a[:h,:w]),0,255).astype(np.uint8)).transpose(1).tobytes())
   return files,out

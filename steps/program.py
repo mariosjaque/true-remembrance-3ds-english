@@ -14,7 +14,10 @@ MSG=[
  (0x1c059c,'  The save could not be erased.\n  Turn the system off, reinsert\n  the SD card and try again.'),
  (0x171a40,'Instant'),(0x171a54,'Fast'),(0x171a5c,'Normal'),(0x171a64,'Slow'),
  (0x1db57c,'Changes the volume\nof the music.'),(0x1db530,'Changes the volume\nof the sounds.'),(0x1db554,'Shows or hides\nreadings.'),
- (0x1db5a0,'Sets how fast the\ntext appears.'),(0x1db5c4,'Erases all of the\nsave data.'),(0x1db50c,'Returns to the\ntitle screen.'),(0x1db4e8,'Returns to the\nmenu.')]
+ (0x1db5a0,'Sets how fast the\ntext appears.'),(0x1db5c4,'Erases all of the\nsave data.'),(0x1db50c,'Returns to the\ntitle screen.'),(0x1db4e8,'Returns to the\nmenu.'),
+ # the options opened from the title screen have their own copies
+ (0x15bf34,'Changes the volume\nof the music.'),(0x15bf58,'Changes the volume\nof the sounds.'),(0x15bf7c,'Sets how fast the\ntext appears.'),
+ (0x15bfa0,'Erases all of the\nsave data.'),(0x15bfc4,'Returns to the\ntitle screen.'),(0x15bfe8,'Returns to the\nmenu.')]
 # chapter names on the save slots. They are longer than the Japanese ones, so they move within the space of all of them
 TITLE={0x1dbab2:'Prologue: The Girl and the Snow',0x1db69e:'I: of a town where it snows ...',0x1dbac6:'II: the self-deceived',0x1dbaa0:'III: zero sum',0x1dbb0e:'Interlude: bring your A game',
  0x1dbada:'IV: ohne worte',0x1dbafa:'V: good girls say goodbye ...',0x1dbaf2:'VI: La',0x1db67c:'VII: of a cat in the rain ...',0x1db5e8:'Epilogue: true remembrance',0x1db5fe:'Afterstory: Capriccio'}
@@ -22,7 +25,7 @@ POOL=[(0x1db5e8,0x1db6ba),(0x1dbaa0,0x1dbb1e)]
 def build(code,widths):
   """code: bytearray (glyph tables already changed)"""
   J=json.loads((Path(__file__).parent/'hooks.json').read_text());T={k:int(v,16) for k,v in J['tables'].items()}
-  assert not any(code[T['ASCII']-B:int(J['limit'],16)-B]),'the spare room in the program is not empty'
+  for a,b in J['room']:assert not any(code[int(a,16)-B:int(b,16)-B]),'the spare room in the program is not empty'
   for k,v in widths.items():code[T[k]-B:T[k]-B+len(v)]=v
   for a,h in J['code']:h=bytes.fromhex(h);a=int(a,16);code[a-B:a-B+len(h)]=h
   for a,s in MSG:

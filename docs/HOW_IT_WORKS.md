@@ -41,6 +41,9 @@ The source is `tools/hooks.s.txt`. `tools/assemble.py` (needs `keystone-engine`)
 - A page counted as new only if its first 18 bytes differed from the page before. `<Blackiris>` alone uses most of that, so the first 120 bytes
   are compared now. Otherwise the backlog and the saves would drift.
 
+Luma3DS writes its own LayeredFS routine into the free space right after the game's code, after applying `code.ips`. The hooks therefore sit at the
+end of that page and the letter widths at the end of the read-only data.
+
 ## Videos
 
 `steps/video/` works on the decoded frames: `opening.py` replaces the subtitle in the logo and the song's name, `ending.py` the narration, the

@@ -18,6 +18,12 @@ class Compression(unittest.TestCase):
       if b[i]!=e or b[i+1]==e:i+=1+(b[i]==e);continue
       self.assertLessEqual(b[i+2],b[i+1]-(b[i+1]>e));i+=3
 class Program(unittest.TestCase):
+  def test_room_for_luma(self):
+    # Luma3DS writes its LayeredFS routine right after the code (0x1b5c54) and a path after the read-only data (0x1de42c)
+    import json
+    J=json.loads((R/'steps/hooks.json').read_text());P=[(int(a,16),int(a,16)+len(h)//2) for a,h in J['code']]+[(int(a,16),int(b,16)) for a,b in J['room']]
+    for a,b in((0x1b5c54,0x1b5c54+400),(0x1de42c,0x1de42c+64)):
+      for x,y in P:self.assertTrue(y<=a or x>=b,hex(x))
   def test_old_processor(self):
     # vmov.f32 with a number is VFPv3; the 3DS stops there
     import json,struct

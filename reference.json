@@ -1,5 +1,5 @@
 {
-"code.ips": "c5efdb86ca64b76c138339701c19e8b4cf9a291909bebda8a5b04d85af2b9673",
+"code.ips": "f91abc0f12fcdf977abca48bb0c34f9534cc811ccee181271ec7d4049d3b4d06",
 "romfs/data/break.bin.LzSS.BIN": "b157b5b33caab8b153a147938c0441f597432678b331ef4f89eee06873398eef",
 "romfs/data/breakIndex.bin.LzSS.BIN": "313da8ccec3c8542cfa1ff042eb010f4735cde969f6e2d10733cceac3d529ec5",
 "romfs/data/breakLog.bin.LzSS.BIN": "fdc716d2622de3693a729aeab305119b114a6a3d177c391d38452197e57b528a",
@@ -69,5 +69,7 @@
 "romfs/obj/B_InGame01_obj02.bin": "19a610dbc5d2832b9f48b0b4eb6661f52bd183731de62b331b4cbbbd08f046d4",
 "romfs/obj/B_InGame01_obj03.bin": "04918c2f34da305393cd4bd406ee6c0b337789ca63171c7d0b44f64fb85c180f",
 "romfs/obj/B_InGame01_obj04.bin": "41554cf9a9605858fb1893bee0864c8d8ff442586a7e49fbce4ba697368311f2",
-"romfs/obj/B_InGame02_obj05.bin": "ee45ad865245fa599f7513cc0714ff166ddf188129ff555c04e1af0524910609"
+"romfs/obj/B_InGame02_episode_another.bin": "925d0f041dc227f8e15e8d5952c9d1cf47e16e67623701dcd50b3e93cf84cd0b",
+"romfs/obj/B_InGame02_obj05.bin": "ee45ad865245fa599f7513cc0714ff166ddf188129ff555c04e1af0524910609",
+"romfs/obj/B_InGame02_obj08.bin": "b0d3438a10c03abf035c9d4e7f476e6bb568225fec5062657f4c1973b2126695"
 }

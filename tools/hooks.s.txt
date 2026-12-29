@@ -1,6 +1,6 @@
 ; ARM code added to the game. tools/assemble.py turns it into steps/hooks.json (needs keystone-engine).
 ; The 3DS has an ARM11 with VFPv2: no movw, no "vmov.f32 s0,#1.0" and other later instructions.
-; "@ address" starts a piece. CAVE is unused space at the end of the program's code.
+; "@ address" starts a piece. "@ cave" is unused space at the end of the program's code (see assemble.py).
 
 @ cave
 ; r0 = pointer to a character in a text -> r0 = its width in pixels (r1, r2 lost)
