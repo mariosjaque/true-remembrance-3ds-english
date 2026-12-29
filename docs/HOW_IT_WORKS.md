@@ -13,6 +13,7 @@
 ## Files of the game
 
 - **Compression** (`steps/lz.py`): an escape byte, then distance and length. Distances from the escape value up are stored plus one.
+  A copy must not be longer than its distance: the console copies in blocks and would leave old memory in the result.
 - **`data/NAME.bin`**: Shift-JIS letters mixed with one-byte commands (`LEN` in `story.py` has their sizes). `14` waits for a click, `0a` is a
   new row, `0c` clears the text, `12` shows a picture, `ff` is furigana, `1f` ends the chapter.
 - **`NAMEIndex.bin`**: 16-bit offsets of all pages. The program only compares the low 16 bits, so scripts may grow past 64 KB as long as no

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/hooks.s.txt -> steps/hooks.json. Only needed when the assembly changes."""
-import json,re
+import json,re,struct
 from pathlib import Path
 from keystone import Ks,KS_ARCH_ARM,KS_MODE_ARM
 H=Path(__file__).resolve().parent;CAVE=0x1b5c54;ks=Ks(KS_ARCH_ARM,KS_MODE_ARM)
@@ -18,10 +18,10 @@ def asm(a,ls,final):
   n=sum(not x.endswith(':') for x in ls);pool=a+4*n;i=0
   for x in ls:
     if x.endswith(':'):sym[x[:-1]]=a+4*i;continue
-    p=a+4*i;m=re.match(r'ldr (\w+),=(\w+)$',x)
+    p=a+4*i;m=re.match(r'(v?ldr \w+),=([\w.]+)$',x)
     if m:
       if m[2] not in lit:lit.append(m[2])
-      x=f'ldr {m[1]},[pc,#{pool+4*lit.index(m[2])-p-8}]'
+      x=f'{m[1]},[pc,#{pool+4*lit.index(m[2])-p-8}]'
     m=re.match(r'(bl?\w{0,2}) (\w+)$',x)
     if m and m[2] in sym:x=f'{m[1]} #{sym[m[2]]:#x}'
     elif m and m[2].startswith('0x'):x=f'{m[1]} #{m[2]}'
@@ -29,7 +29,7 @@ def asm(a,ls,final):
       if final:raise SystemExit('unknown label '+x)
       x='nop'
     e,_=ks.asm(x,p);assert len(e)==4,(x,e);out+=bytes(e);i+=1
-  for k in lit:out+=T[k].to_bytes(4,'little')
+  for k in lit:out+=T[k].to_bytes(4,'little') if k in T else struct.pack('<f',float(k))
   return out
 for final in(0,1):
   R=[]

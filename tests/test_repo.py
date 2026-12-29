@@ -11,6 +11,18 @@ class Repo(unittest.TestCase):
 class Compression(unittest.TestCase):
   def test_round_trip(self):
     for d in(b'',b'a',b'abcabcabcabcabc'*50,bytes(range(256))*3,b'\0'*5000):self.assertEqual(lz.load(lz.save(d)) if d else b'',d)
+  def test_no_overlap(self):
+    # copies longer than their distance come out broken on the console
+    b=lz.enc(b'\1'*3000+b'\2\3'*900);e=b[0];i=1
+    while i<len(b):
+      if b[i]!=e or b[i+1]==e:i+=1+(b[i]==e);continue
+      self.assertLessEqual(b[i+2],b[i+1]-(b[i+1]>e));i+=3
+class Program(unittest.TestCase):
+  def test_old_processor(self):
+    # vmov.f32 with a number is VFPv3; the 3DS stops there
+    import json,struct
+    for a,h in json.loads((R/'steps/hooks.json').read_text())['code']:
+      for w in struct.unpack(f'<{len(h)//8}I',bytes.fromhex(h)):self.assertFalse(w>>28==14 and w&0x0fb00ef0==0x0eb00a00 or w&0x0ff00000==0x03000000,a)
 class Script(unittest.TestCase):
   def test_italics(self):self.assertEqual(kag.unkana('x ドダパダネ y'),'x *never* y')
   def test_pages(self):
