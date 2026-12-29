@@ -50,11 +50,24 @@ The files appear in `output/luma/titles/0004000000052E00/`.
 
 To go back to Japanese, delete that folder.
 
+## Controls
+
+| | Reading | Log | Auto mode | Menu |
+|---|---|---|---|---|
+| **A** | next page | | | choose |
+| **B** | skip | close | stop | |
+| **D-Pad left / right** | log / next page | older / newer page | page speed | move |
+| **R** | Auto on | | Auto off | |
+| **START** | menu | | | close |
+
+From the game's own manual, which is only in Japanese. Touching the bottom screen also works: tap for the next page, the round emblem for the menu.
+
 ## Known gaps
 
 - Without `--moflex` the opening and ending videos stay Japanese, including the last lines of narration.
 - Nobody published the English spelling of some names in the staff roll. Those are a best guess.
-- The game's name in the HOME Menu stays Japanese.
+- The game's name in the HOME Menu and its manual stay Japanese. Luma3DS cannot replace those.
+- One menu keeps the word "Omake" (extras).
 - Some chapter names are shortened on the save slots.
 
 How it works: [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).

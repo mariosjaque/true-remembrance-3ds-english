@@ -37,7 +37,7 @@ def build(romfs,code):
   out={};W={}
   n='debugImage/FontTex_00.bin';d=romfs(n);im=tex(d);r=face('SourceSans3.ttf',16,460);it=face('SourceSans3-Italic.ttf',16,460);a=[];w=[]
   for k in range(0x20,0x80):
-    c=SHOW.get(chr(k),chr(k));g,x=glyph(r,c,19,14) if k<0x7f else (None,0);w.append(x)
+    c=SHOW.get(chr(k),chr(k));g,x=glyph(r,c,19,14) if k<0x7f else (None,0);w.append(x+(k==32))   # 3 px between words is too little on the screen
     if 0x20<k<0x7f:a.append((k,g))
   W['ASCII']=bytes(w);w=[]
   for i in range(86):
