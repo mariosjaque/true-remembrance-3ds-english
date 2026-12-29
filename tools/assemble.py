@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""tools/hooks.s.txt -> steps/hooks.json. Only needed when the assembly changes."""
+import json,re
+from pathlib import Path
+from keystone import Ks,KS_ARCH_ARM,KS_MODE_ARM
+H=Path(__file__).resolve().parent;CAVE=0x1b5c54;ks=Ks(KS_ARCH_ARM,KS_MODE_ARM)
+P=[]
+for l in (H/'hooks.s.txt').read_text().split('\n'):
+  l=l.split(';')[0].strip()
+  if l.startswith('@'):P.append([CAVE if 'cave' in l else int(l[1:],16),[]])
+  elif l:P[-1][1].append(l)
+# tables come first in the cave: 96 + 86 + 96 bytes of widths, filled in by the converter
+T=dict(ASCII=CAVE,ITALIC=CAVE+96,SMALL=CAVE+96+88);code=T['SMALL']+96
+sym={}
+def asm(a,ls,final):
+  out=b'';lit=[]
+  # own literal pool: "ldr r2,=NAME" -> pc-relative load
+  n=sum(not x.endswith(':') for x in ls);pool=a+4*n;i=0
+  for x in ls:
+    if x.endswith(':'):sym[x[:-1]]=a+4*i;continue
+    p=a+4*i;m=re.match(r'ldr (\w+),=(\w+)$',x)
+    if m:
+      if m[2] not in lit:lit.append(m[2])
+      x=f'ldr {m[1]},[pc,#{pool+4*lit.index(m[2])-p-8}]'
+    m=re.match(r'(bl?\w{0,2}) (\w+)$',x)
+    if m and m[2] in sym:x=f'{m[1]} #{sym[m[2]]:#x}'
+    elif m and m[2].startswith('0x'):x=f'{m[1]} #{m[2]}'
+    elif m and m[1]!='bx' and not re.fullmatch(r'lr|r\d+',m[2]):
+      if final:raise SystemExit('unknown label '+x)
+      x='nop'
+    e,_=ks.asm(x,p);assert len(e)==4,(x,e);out+=bytes(e);i+=1
+  for k in lit:out+=T[k].to_bytes(4,'little')
+  return out
+for final in(0,1):
+  R=[]
+  for a,ls in P:
+    a=code if a==CAVE else a;R.append((a,asm(a,ls,final)))
+J=dict(tables={k:hex(v) for k,v in T.items()},limit='0x1b6000',code=[[hex(a),b.hex()] for a,b in R]);end=max(a+len(b) for a,b in R if a>=code);assert end<=0x1b6000,hex(end)
+(H.parent/'steps/hooks.json').write_text(json.dumps(J,indent=0));print('cave ends at',hex(end))

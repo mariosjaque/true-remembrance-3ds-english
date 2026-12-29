@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+output/
+*.cia
+*.3ds
+*.cxi
+*.cci
+*.exe
+*.zip
+*.xp3
+*.bin

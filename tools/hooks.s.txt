@@ -1,0 +1,195 @@
+; ARM code added to the game. tools/assemble.py turns it into steps/hooks.json (needs keystone-engine).
+; "@ address" starts a piece. CAVE is unused space at the end of the program's code.
+
+@ cave
+; r0 = pointer to a character in a text -> r0 = its width in pixels (r1, r2 lost)
+width_text:
+  ldrb r1,[r0]
+  cmp r1,#0x80
+  blo ascii
+  cmp r1,#0x83
+  movne r0,#15
+  bxne lr
+  ldrb r1,[r0,#1]
+  sub r1,r1,#0x40
+  cmp r1,#0x3f
+  subgt r1,r1,#1
+kana:
+  cmp r1,#86
+  movhs r0,#15
+  bxhs lr
+  ldr r2,=ITALIC
+  ldrb r0,[r2,r1]
+  bx lr
+; r0 = Unicode character -> r0 = width
+width_char:
+  mov r1,r0
+  cmp r1,#0x80
+  blo ascii
+  sub r1,r1,#0x3000
+  subs r1,r1,#0xa1
+  movmi r0,#15
+  bxmi lr
+  b kana
+ascii:
+  subs r1,r1,#0x20
+  movmi r0,#0
+  bxmi lr
+  ldr r2,=ASCII
+  ldrb r0,[r2,r1]
+  bx lr
+; one letter of the story font: x is the sum of the widths so far (s16) instead of 7.5 per column
+draw_big:
+  add r0,r8,r8,lsl #2
+  lsl r0,r0,#2
+  vmov s1,r0
+  vcvt.f32.s32 s1,s1
+  vldr s3,[sp,#0x304]
+  vmov.f32 s4,#1.25
+  vmla.f32 s1,s3,s4
+  vldr s0,[sp,#0x300]
+  vmul.f32 s0,s0,s4
+  vadd.f32 s0,s0,s16
+  add r1,sp,#0xa0
+  add r1,r1,sl,lsl #1
+  ldrh r0,[r1]
+  bl 0x18ccac
+  add r1,sp,#0xa0
+  add r1,r1,sl,lsl #1
+  ldrh r0,[r1]
+  bl width_char
+  vmov s0,r0
+  vcvt.f32.s32 s0,s0
+  vadd.f32 s16,s16,s0
+  b 0x15f1a8
+; same for the small font of the save slots
+step_small:
+  add r1,sp,#0xa0
+  add r1,r1,sl,lsl #1
+  ldrh r0,[r1]
+  cmp r0,#0x80
+  movhs r0,#11
+  bhs small_done
+  subs r0,r0,#0x20
+  movmi r0,#0
+  ldr r1,=SMALL
+  ldrb r0,[r1,r0]
+small_done:
+  vmov s0,r0
+  vcvt.f32.s32 s0,s0
+  vadd.f32 s16,s16,s0
+  b 0x15f194
+; how far a row is uncovered while the text appears: add up widths (sl), then convert to the 256-wide grid
+row_add:
+  push {r4,lr}
+  mov r4,r0
+  bl width_text
+  add sl,sl,r0
+  mov r0,r4
+  pop {r4,lr}
+  b 0x1557c4
+row_px:
+  lsl r0,sl,#2
+  add r0,r0,#105
+  vmov s0,r0
+  vcvt.f32.s32 s0,s0
+  vmov.f32 s1,#5.0
+  vdiv.f32 s16,s0,s1
+  bx lr
+; place of the "next" mark: after the last letter of the row
+mark_x:
+  push {r0,r4,r5,r6,lr}
+  add r4,r0,#0x5a0
+  ldr r5,[r0,#0xc]
+  add r5,r4,r5
+  mov r6,r5
+back:
+  cmp r6,r4
+  bls start
+  ldrb r1,[r6,#-1]
+  cmp r1,#10
+  subne r6,r6,#1
+  bne back
+start:
+  mov r4,#0
+sum:
+  cmp r6,r5
+  bhs summed
+  mov r0,r6
+  bl width_text
+  add r4,r4,r0
+  ldrb r1,[r6],#1
+  cmp r1,#0x80
+  addhs r6,r6,#1
+  b sum
+summed:
+  lsl r1,r4,#2
+  add r1,r1,#100
+  vmov s2,r1
+  vcvt.f32.s32 s2,s2
+  vmov.f32 s1,#5.0
+  vdiv.f32 s2,s2,s1
+  pop {r0,r4,r5,r6,lr}
+  b 0x170680
+; plain letters appear two at a time
+two:
+  ldr r0,[r4,#0xc]
+  tst r0,#1
+  ldrne r0,[r4,#0x768]
+  moveq r0,#0
+  str r0,[r4,#0x764]
+  bx lr
+
+@ 0x15eecc
+  nop
+@ 0x15ef3c
+  b draw_big
+@ 0x15f0cc
+  b step_small
+@ 0x171b90
+  mov r0,r0
+@ 0x171b98
+  bl row_add
+@ 0x171bcc
+  bl row_px
+  nop
+  nop
+  nop
+  nop
+@ 0x170668
+  b mark_x
+@ 0x127c20
+  bl two
+  nop
+; the game broke rows after 36 columns; the converter does it by width
+@ 0x1703fc
+  cmp r0,#0xff
+@ 0x188da0
+  cmp r0,#0xff
+; no carrying of a speaker's name to the next page (it looked for a Japanese closing quote)
+@ 0x1704fc
+  nop
+; a page counted as new only if its first 18 bytes changed; compare a sum of the first 120 instead
+@ 0x170214
+  ldr r0,[pc,#0x1ac]
+  mov r1,#0
+  mov r2,r5
+  add r12,r5,#120
+hash:
+  ldrb r3,[r2],#1
+  cmp r3,#0
+  beq hashed
+  add r1,r1,r1,lsl #5
+  eor r1,r1,r3
+  cmp r2,r12
+  blo hash
+hashed:
+  orr r1,r1,#1
+  ldr r3,[r0]
+  cmp r1,r3
+  beq 0x1703a4
+  str r1,[r0]
+  ldr r0,[r4,#0xb04]
+  add r0,r0,#1
+  str r0,[r4,#0xb04]
+  b 0x1703a4
